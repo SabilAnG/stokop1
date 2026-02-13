@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Stok Opname</title>
+  <style>
+    /* ---- Reset & Base ---- */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #F5F5F5;
+      color: #1A1A1A;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ---- App Shell ---- */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #F5F5F5;
+      position: relative;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: #111;
+      color: #FFF;
+      padding: 20px 20px 24px;
+      z-index: 50;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-badge {
+      background: #333;
+      color: #CCC;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #999;
+    }
+
+    /* ---- Tab Nav ---- */
+    .tab-nav {
+      display: flex;
+      background: #FFF;
+      border-bottom: 1px solid #E8E8E8;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 14px 0;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: #999;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      color: #111;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: #111;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .tab-count {
+      background: #111;
+      color: #FFF;
+      font-size: 10px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .tab-btn:not(.active) .tab-count {
+      background: #DDD;
+      color: #666;
+    }
+
+    /* ---- Tab Content ---- */
+    .tab-content {
+      display: none;
+      padding: 20px;
+      padding-bottom: 100px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- Form ---- */
+    .form-section {
+      background: #FFF;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+      margin-bottom: 16px;
+    }
+
+    .form-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-section-title svg {
+      width: 16px;
+      height: 16px;
+      color: #BBB;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .form-group label .required {
+      color: #E53935;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #EBEBEB;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #1A1A1A;
+      background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #111;
+      box-shadow: 0 0 0 4px rgba(0,0,0,0.06);
+      background-color: #FFF;
+    }
+
+    .form-input::placeholder {
+      color: #C0C0C0;
+    }
+
+    select.form-input {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 80px;
+      font-family: inherit;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ---- Selisih Display ---- */
+    .selisih-display {
+      background: #F5F5F5;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid #EBEBEB;
+    }
+
+    .selisih-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .selisih-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: #999;
+      line-height: 1.2;
+    }
+
+    .selisih-value.plus {
+      color: #2E7D32;
+    }
+
+    .selisih-value.minus {
+      color: #C62828;
+    }
+
+    .selisih-value.zero {
+      color: #999;
+    }
+
+    .selisih-note {
+      font-size: 11px;
+      color: #AAA;
+      margin-top: 4px;
+    }
+
+    /* ---- Buttons ---- */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: #111;
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .btn-primary:active {
+      background: #333;
+    }
+
+    .btn-success {
+      background: #2E7D32;
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(46,125,50,0.25);
+    }
+
+    .btn-success:active {
+      background: #1B5E20;
+    }
+
+    .btn-danger {
+      background: #FFF;
+      color: #C62828;
+      border: 2px solid #FFCDD2;
+    }
+
+    .btn-danger:active {
+      background: #FFEBEE;
+    }
+
+    .btn-outline {
+      background: #FFF;
+      color: #333;
+      border: 2px solid #E0E0E0;
+    }
+
+    .btn-outline:active {
+      background: #F5F5F5;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ---- Data List ---- */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: #BBB;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 2px solid #EBEBEB;
+      border-radius: 12px;
+      font-size: 14px;
+      background: #FFF;
+      color: #1A1A1A;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #111;
+    }
+
+    .sort-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #EBEBEB;
+      border-radius: 12px;
+      background: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #666;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .sort-btn:active {
+      background: #F0F0F0;
+    }
+
+    .sort-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ---- Data Card ---- */
+    .data-card {
+      background: #FFF;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .data-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .data-card.selisih-pos::before { background: #4CAF50; }
+    .data-card.selisih-neg::before { background: #E53935; }
+    .data-card.selisih-zero::before { background: #BDBDBD; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .card-item-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111;
+      line-height: 1.3;
+    }
+
+    .card-item-code {
+      font-size: 12px;
+      color: #999;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .card-selisih {
+      font-size: 20px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 8px;
+      line-height: 1.2;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .card-selisih.plus {
+      background: #E8F5E9;
+      color: #2E7D32;
+    }
+
+    .card-selisih.minus {
+      background: #FFEBEE;
+      color: #C62828;
+    }
+
+    .card-selisih.zero {
+      background: #F5F5F5;
+      color: #999;
+    }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+
+    .card-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #AAA;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .card-field-value {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .card-stok-row {
+      display: flex;
+      gap: 16px;
+      margin: 12px 0;
+      padding: 12px;
+      background: #FAFAFA;
+      border-radius: 10px;
+    }
+
+    .card-stok-item {
+      flex: 1;
+      text-align: center;
+    }
+
+    .card-stok-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #AAA;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .card-stok-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.3;
+    }
+
+    .card-stok-divider {
+      width: 1px;
+      background: #E8E8E8;
+    }
+
+    .card-note {
+      font-size: 13px;
+      color: #777;
+      font-style: italic;
+      padding: 10px 12px;
+      background: #FAFAFA;
+      border-radius: 8px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #F0F0F0;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: #AAA;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-meta svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .card-action-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .card-action-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .card-action-btn.edit {
+      background: #F5F5F5;
+      color: #555;
+    }
+
+    .card-action-btn.edit:active {
+      background: #E0E0E0;
+    }
+
+    .card-action-btn.delete {
+      background: #FFF5F5;
+      color: #E53935;
+    }
+
+    .card-action-btn.delete:active {
+      background: #FFEBEE;
+    }
+
+    /* ---- Summary Stats ---- */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-item {
+      background: #FFF;
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .summary-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #AAA;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .summary-value.text-green { color: #2E7D32; }
+    .summary-value.text-red { color: #C62828; }
+
+    /* ---- Empty State ---- */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon {
+      width: 80px;
+      height: 80px;
+      background: #F0F0F0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .empty-icon svg {
+      width: 36px;
+      height: 36px;
+      color: #CCC;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: #999;
+    }
+
+    /* ---- Toast ---- */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111;
+      color: #FFF;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      white-space: nowrap;
+      max-width: 90vw;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ---- Confirm Dialog ---- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .overlay.show {
+      display: flex;
+      animation: fadeInOverlay 0.15s ease;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .confirm-box {
+      background: #FFF;
+      border-radius: 20px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      animation: scaleIn 0.2s ease;
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .confirm-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFEBEE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .confirm-icon svg {
+      width: 28px;
+      height: 28px;
+      color: #E53935;
+    }
+
+    .confirm-box h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .confirm-box p {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .confirm-actions .btn {
+      padding: 14px;
+      font-size: 14px;
+    }
+
+    /* ---- Edit Modal ---- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeInOverlay 0.15s ease;
+    }
+
+    .modal-sheet {
+      background: #FFF;
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 24px 20px 40px;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: #DDD;
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 20px;
+    }
+
+    /* ---- Desktop ---- */
+    @media (min-width: 481px) {
+      body {
+        background: #E8E8E8;
+      }
+
+      .app {
+        box-shadow: 0 0 60px rgba(0,0,0,0.08);
+      }
+    }
+
+    /* ---- Filter Chips ---- */
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 8px 16px;
+      border: 2px solid #EBEBEB;
+      border-radius: 20px;
+      background: #FFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: #777;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-chip.active {
+      background: #111;
+      border-color: #111;
+      color: #FFF;
+    }
+
+    .filter-chip:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-top">
+        <h1>Stok Opname</h1>
+        <span class="header-badge">OFFLINE</span>
+      </div>
+      <p>Pencatatan stok fisik gudang</p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="App.switchTab('form', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Input Data
+      </button>
+      <button class="tab-btn" onclick="App.switchTab('list', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Data
+        <span class="tab-count" id="tabCount">0</span>
+      </button>
+    </div>
+
+    <!-- ===== TAB: Form Input ===== -->
+    <div class="tab-content active" id="tabForm">
+
+      <!-- Info Petugas -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Info Petugas
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tanggal <span class="required">*</span></label>
+            <input type="date" id="fTanggal" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label>Nama Petugas <span class="required">*</span></label>
+            <input type="text" id="fPetugas" class="form-input" placeholder="Nama petugas">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Lokasi Gudang <span class="required">*</span></label>
+          <select id="fLokasi" class="form-input">
+            <option value="">Pilih lokasi...</option>
+            <option value="Gudang Al Husein">Gudang Al Husein</option>
+            <option value="Gudang Lehan">Gudang Lehan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Data Barang -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Data Barang
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kode Barang <span class="required">*</span></label>
+            <input type="text" id="fKode" class="form-input" placeholder="Contoh: BRG-001">
+          </div>
+          <div class="form-group">
+            <label>Nama Barang <span class="required">*</span></label>
+            <input type="text" id="fNama" class="form-input" placeholder="Nama barang">
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Stok -->
+      <div class="form-section">
+        <div class="form-section-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h7v7h-7z"/></svg>
+          Data Stok
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stok Sistem <span class="required">*</span></label>
+            <input type="number" id="fStokSistem" class="form-input" placeholder="0" min="0" oninput="App.hitungSelisih()">
+          </div>
+          <div class="form-group">
+            <label>Stok Fisik <span class="required">*</span></label>
+            <input type="number" id="fStokFisik" class="form-input" placeholder="0" min="0" oninput="App.hitungSelisih()">
+          </div>
+        </div>
+        <div class="selisih-display" id="selisihBox">
+          <div class="selisih-label">Selisih</div>
+          <div class="selisih-value zero" id="selisihValue">0</div>
+          <div class="selisih-note">Stok Fisik - Stok Sistem</div>
+        </div>
+      </div>
+
+      <!-- Catatan -->
+      <div class="form-section">
+        <div class="form-group">
+          <label>Catatan</label>
+          <textarea id="fCatatan" class="form-input" placeholder="Catatan tambahan (opsional)..."></textarea>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="App.simpanData()" id="btnSimpan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Simpan Data
+        </button>
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="App.resetForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 019-9 9.75 9.75 0 016.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-9 9 9.75 9.75 0 01-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+            Reset Form
+          </button>
+          <button class="btn btn-success" onclick="App.exportExcel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: Data List ===== -->
+    <div class="tab-content" id="tabList">
+
+      <!-- Summary -->
+      <div class="summary-bar" id="summaryBar">
+        <div class="summary-item">
+          <div class="summary-value" id="sumTotal">0</div>
+          <div class="summary-label">Total</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value text-green" id="sumPlus">0</div>
+          <div class="summary-label">Surplus</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-value text-red" id="sumMinus">0</div>
+          <div class="summary-label">Minus</div>
+        </div>
+      </div>
+
+      <!-- Search & Sort -->
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Cari barang..." oninput="App.renderList()">
+        </div>
+        <button class="sort-btn" onclick="App.toggleSort()" title="Urutkan" id="sortBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"/></svg>
+        </button>
+      </div>
+
+      <!-- Filter -->
+      <div class="filter-chips">
+        <button class="filter-chip active" onclick="App.setFilter('all', this)">Semua</button>
+        <button class="filter-chip" onclick="App.setFilter('minus', this)">Minus</button>
+        <button class="filter-chip" onclick="App.setFilter('plus', this)">Surplus</button>
+        <button class="filter-chip" onclick="App.setFilter('match', this)">Cocok</button>
+      </div>
+
+      <!-- Data List -->
+      <div id="dataList"></div>
+
+      <!-- Bottom Actions -->
+      <div class="btn-group" id="listActions" style="display:none;">
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="App.exportExcel()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export Excel
+          </button>
+          <button class="btn btn-danger" onclick="App.confirmHapusSemua()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+            Hapus Semua
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Confirm Dialog -->
+    <div class="overlay" id="confirmOverlay">
+      <div class="confirm-box">
+        <div class="confirm-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3 id="confirmTitle">Konfirmasi</h3>
+        <p id="confirmMsg">Apakah Anda yakin?</p>
+        <div class="confirm-actions">
+          <button class="btn btn-outline" onclick="App.closeConfirm()">Batal</button>
+          <button class="btn btn-primary" id="confirmYes" style="background:#E53935;">Ya, Hapus</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Edit Data Opname</div>
+        <input type="hidden" id="editId">
+        <div class="form-section" style="box-shadow:none;padding:0;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tanggal</label>
+              <input type="date" id="eTanggal" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Petugas</label>
+              <input type="text" id="ePetugas" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Lokasi Gudang</label>
+            <select id="eLokasi" class="form-input">
+              <option value="">Pilih lokasi...</option>
+              <option value="Gudang Al Husein">Gudang Al Husein</option>
+              <option value="Gudang Lehan">Gudang Lehan</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kode Barang</label>
+              <input type="text" id="eKode" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Nama Barang</label>
+              <input type="text" id="eNama" class="form-input">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Stok Sistem</label>
+              <input type="number" id="eStokSistem" class="form-input" min="0" oninput="App.hitungSelisihEdit()">
+            </div>
+            <div class="form-group">
+              <label>Stok Fisik</label>
+              <input type="number" id="eStokFisik" class="form-input" min="0" oninput="App.hitungSelisihEdit()">
+            </div>
+          </div>
+          <div class="selisih-display" id="editSelisihBox">
+            <div class="selisih-label">Selisih</div>
+            <div class="selisih-value zero" id="editSelisihValue">0</div>
+            <div class="selisih-note">Stok Fisik - Stok Sistem</div>
+          </div>
+          <div class="form-group" style="margin-top:16px;">
+            <label>Catatan</label>
+            <textarea id="eCatatan" class="form-input"></textarea>
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="App.simpanEdit()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Simpan Perubahan
+          </button>
+          <button class="btn btn-outline" onclick="App.closeEdit()">Batal</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================
+    // StokDB - LocalStorage Database Layer
+    // ============================================
+    const StokDB = {
+      KEYS: {
+        OPNAME: 'stok_opname_data',
+        SETTINGS: 'stok_opname_settings',
+      },
+
+      // ---- Core CRUD ----
+      _save(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          console.error('StokDB: gagal menyimpan data', e);
+          return false;
+        }
+      },
+
+      _getAll(key) {
+        try {
+          return JSON.parse(localStorage.getItem(key) || '[]');
+        } catch (e) {
+          console.error('StokDB: data corrupt, resetting', key, e);
+          return [];
+        }
+      },
+
+      _generateId() {
+        return Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+      },
+
+      // ---- Opname CRUD ----
+      add(item) {
+        const data = this._getAll(this.KEYS.OPNAME);
+        item.id = this._generateId();
+        item.createdAt = new Date().toISOString();
+        item.stokSistem = Number(item.stokSistem) || 0;
+        item.stokFisik = Number(item.stokFisik) || 0;
+        item.selisih = item.stokFisik - item.stokSistem;
+        data.push(item);
+        if (!this._save(this.KEYS.OPNAME, data)) return null;
+        return item;
+      },
+
+      getAll() {
+        return this._getAll(this.KEYS.OPNAME);
+      },
+
+      getById(id) {
+        return this.getAll().find(d => d.id === id) || null;
+      },
+
+      update(id, updates) {
+        const data = this.getAll();
+        const idx = data.findIndex(d => d.id === id);
+        if (idx === -1) return null;
+        const merged = { ...data[idx], ...updates, updatedAt: new Date().toISOString() };
+        merged.stokSistem = Number(merged.stokSistem) || 0;
+        merged.stokFisik = Number(merged.stokFisik) || 0;
+        merged.selisih = merged.stokFisik - merged.stokSistem;
+        data[idx] = merged;
+        if (!this._save(this.KEYS.OPNAME, data)) return null;
+        return data[idx];
+      },
+
+      delete(id) {
+        const data = this.getAll().filter(d => d.id !== id);
+        return this._save(this.KEYS.OPNAME, data);
+      },
+
+      deleteAll() {
+        return this._save(this.KEYS.OPNAME, []);
+      },
+
+      count() {
+        return this.getAll().length;
+      },
+
+      // ---- Query & Filter ----
+      query({ filter, search, sort } = {}) {
+        let data = this.getAll();
+
+        // Filter by selisih type
+        if (filter === 'minus') data = data.filter(d => d.selisih < 0);
+        else if (filter === 'plus') data = data.filter(d => d.selisih > 0);
+        else if (filter === 'match') data = data.filter(d => d.selisih === 0);
+
+        // Search
+        if (search) {
+          const q = search.toLowerCase();
+          data = data.filter(d =>
+            d.nama.toLowerCase().includes(q) ||
+            d.kode.toLowerCase().includes(q) ||
+            d.lokasi.toLowerCase().includes(q) ||
+            d.petugas.toLowerCase().includes(q)
+          );
+        }
+
+        // Sort
+        if (sort === 'newest') data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        else if (sort === 'oldest') data.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+        else if (sort === 'name') data.sort((a, b) => a.nama.localeCompare(b.nama));
+        else if (sort === 'selisih') data.sort((a, b) => a.selisih - b.selisih);
+
+        return data;
+      },
+
+      // ---- Statistics ----
+      getStats() {
+        const data = this.getAll();
+        return {
+          total: data.length,
+          surplus: data.filter(d => d.selisih > 0).length,
+          minus: data.filter(d => d.selisih < 0).length,
+          cocok: data.filter(d => d.selisih === 0).length,
+          totalSelisih: data.reduce((s, d) => s + d.selisih, 0),
+          totalStokSistem: data.reduce((s, d) => s + d.stokSistem, 0),
+          totalStokFisik: data.reduce((s, d) => s + d.stokFisik, 0),
+        };
+      },
+
+      // ---- Validation ----
+      validate(fields) {
+        const errors = [];
+        const rules = [
+          { key: 'tanggal', label: 'Tanggal' },
+          { key: 'petugas', label: 'Nama Petugas' },
+          { key: 'lokasi', label: 'Lokasi Gudang' },
+          { key: 'kode', label: 'Kode Barang' },
+          { key: 'nama', label: 'Nama Barang' },
+          { key: 'stokSistem', label: 'Stok Sistem', numeric: true },
+          { key: 'stokFisik', label: 'Stok Fisik', numeric: true },
+        ];
+        rules.forEach(r => {
+          const val = fields[r.key];
+          if (val === undefined || val === null || String(val).trim() === '') {
+            errors.push({ field: r.key, label: r.label });
+          } else if (r.numeric && isNaN(Number(val))) {
+            errors.push({ field: r.key, label: r.label });
+          }
+        });
+        return errors;
+      },
+
+      // ---- Settings ----
+      getSettings() {
+        try {
+          return JSON.parse(localStorage.getItem(this.KEYS.SETTINGS) || '{}');
+        } catch (e) {
+          return {};
+        }
+      },
+
+      saveSetting(key, value) {
+        const s = this.getSettings();
+        s[key] = value;
+        this._save(this.KEYS.SETTINGS, s);
+      },
+
+      // ---- Export ----
+      toExcelHtml(escFn, fmtDateFn) {
+        const data = this.getAll();
+        if (!data.length) return null;
+
+        const sorted = [...data].sort((a, b) => {
+          const d = a.tanggal.localeCompare(b.tanggal);
+          return d !== 0 ? d : a.kode.localeCompare(b.kode);
+        });
+
+        const stats = this.getStats();
+
+        let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">'
+          + '<head><meta charset="utf-8"><style>'
+          + 'table{border-collapse:collapse;width:100%}'
+          + 'th{background:#333;color:#FFF;font-weight:bold;padding:8px 12px;border:1px solid #222;text-align:center}'
+          + 'td{padding:6px 12px;border:1px solid #DDD}'
+          + '.center{text-align:center}.right{text-align:right}'
+          + '.plus{color:#2E7D32;font-weight:bold}.minus{color:#C62828;font-weight:bold}'
+          + '.header-row td{background:#F5F5F5;font-weight:bold;font-size:14px;border:none}'
+          + '<\/style><\/head><body><table>'
+          + '<tr class="header-row"><td colspan="10">LAPORAN STOK OPNAME - Diekspor: '
+          + new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+          + '<\/td><\/tr>'
+          + '<tr><th>No<\/th><th>Tanggal<\/th><th>Kode Barang<\/th><th>Nama Barang<\/th><th>Lokasi<\/th><th>Stok Sistem<\/th><th>Stok Fisik<\/th><th>Selisih<\/th><th>Petugas<\/th><th>Catatan<\/th><\/tr>';
+
+        sorted.forEach((d, i) => {
+          const cls = d.selisih > 0 ? 'plus' : d.selisih < 0 ? 'minus' : '';
+          const txt = d.selisih > 0 ? '+' + d.selisih : String(d.selisih);
+          html += '<tr>'
+            + '<td class="center">' + (i + 1) + '<\/td>'
+            + '<td class="center">' + fmtDateFn(d.tanggal) + '<\/td>'
+            + '<td>' + escFn(d.kode) + '<\/td>'
+            + '<td>' + escFn(d.nama) + '<\/td>'
+            + '<td>' + escFn(d.lokasi) + '<\/td>'
+            + '<td class="right">' + d.stokSistem + '<\/td>'
+            + '<td class="right">' + d.stokFisik + '<\/td>'
+            + '<td class="center ' + cls + '">' + txt + '<\/td>'
+            + '<td>' + escFn(d.petugas) + '<\/td>'
+            + '<td>' + escFn(d.catatan || '-') + '<\/td>'
+            + '<\/tr>';
+        });
+
+        const selCls = stats.totalSelisih > 0 ? 'plus' : stats.totalSelisih < 0 ? 'minus' : '';
+        const selTxt = stats.totalSelisih > 0 ? '+' + stats.totalSelisih : String(stats.totalSelisih);
+        html += '<tr>'
+          + '<td colspan="5" style="font-weight:bold;background:#F5F5F5;">TOTAL: ' + stats.total + ' barang<\/td>'
+          + '<td class="right" style="font-weight:bold;background:#F5F5F5;">' + stats.totalStokSistem + '<\/td>'
+          + '<td class="right" style="font-weight:bold;background:#F5F5F5;">' + stats.totalStokFisik + '<\/td>'
+          + '<td class="center ' + selCls + '" style="font-weight:bold;background:#F5F5F5;">' + selTxt + '<\/td>'
+          + '<td colspan="2" style="background:#F5F5F5;"><\/td>'
+          + '<\/tr><\/table><\/body><\/html>';
+
+        return html;
+      },
+    };
+
+    // ============================================
+    // App - UI / Presentation Layer
+    // ============================================
+    const App = {
+      sortOrder: 'newest',
+      currentFilter: 'all',
+      confirmCallback: null,
+
+      // ---- Init ----
+      init() {
+        document.getElementById('fTanggal').value = this.todayStr();
+        this.updateTabCount();
+        this.renderList();
+        // Restore petugas & lokasi from last session
+        const s = StokDB.getSettings();
+        if (s.petugas) document.getElementById('fPetugas').value = s.petugas;
+        if (s.lokasi) document.getElementById('fLokasi').value = s.lokasi;
+        // Close modal/overlay on background click
+        document.getElementById('editModal').addEventListener('click', function(e) {
+          if (e.target === this) App.closeEdit();
+        });
+        document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+          if (e.target === this) App.closeConfirm();
+        });
+      },
+
+      // ---- Tab Switch ----
+      switchTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        if (tab === 'form') {
+          document.getElementById('tabForm').classList.add('active');
+        } else {
+          document.getElementById('tabList').classList.add('active');
+          this.renderList();
+        }
+      },
+
+      updateTabCount() {
+        document.getElementById('tabCount').textContent = StokDB.count();
+      },
+
+      // ---- Hitung Selisih (Form) ----
+      hitungSelisih() {
+        const sistem = Number(document.getElementById('fStokSistem').value) || 0;
+        const fisik = Number(document.getElementById('fStokFisik').value) || 0;
+        this._updateSelisihDisplay('selisihValue', fisik - sistem);
+      },
+
+      hitungSelisihEdit() {
+        const sistem = Number(document.getElementById('eStokSistem').value) || 0;
+        const fisik = Number(document.getElementById('eStokFisik').value) || 0;
+        this._updateSelisihDisplay('editSelisihValue', fisik - sistem);
+      },
+
+      _updateSelisihDisplay(elId, selisih) {
+        const el = document.getElementById(elId);
+        el.textContent = selisih > 0 ? '+' + selisih : selisih;
+        el.className = 'selisih-value ' + (selisih > 0 ? 'plus' : selisih < 0 ? 'minus' : 'zero');
+      },
+
+      // ---- Validate & Save ----
+      simpanData() {
+        const fields = {
+          tanggal: document.getElementById('fTanggal').value,
+          petugas: document.getElementById('fPetugas').value.trim(),
+          lokasi: document.getElementById('fLokasi').value,
+          kode: document.getElementById('fKode').value.trim(),
+          nama: document.getElementById('fNama').value.trim(),
+          stokSistem: document.getElementById('fStokSistem').value,
+          stokFisik: document.getElementById('fStokFisik').value,
+          catatan: document.getElementById('fCatatan').value.trim(),
+        };
+
+        const errors = StokDB.validate(fields);
+        if (errors.length > 0) {
+          this.showToast('Lengkapi: ' + errors.map(e => e.label).join(', '), 'warning');
+          const fieldMap = { tanggal:'fTanggal', petugas:'fPetugas', lokasi:'fLokasi', kode:'fKode', nama:'fNama', stokSistem:'fStokSistem', stokFisik:'fStokFisik' };
+          const firstField = document.getElementById(fieldMap[errors[0].field]);
+          if (firstField) { firstField.focus(); firstField.style.borderColor = '#E53935'; setTimeout(() => firstField.style.borderColor = '', 2000); }
+          return;
+        }
+
+        fields.kode = fields.kode.toUpperCase();
+        fields.stokSistem = Number(fields.stokSistem);
+        fields.stokFisik = Number(fields.stokFisik);
+
+        const saved = StokDB.add(fields);
+        if (!saved) {
+          this.showToast('Gagal menyimpan! Penyimpanan penuh.', 'warning');
+          return;
+        }
+        this.updateTabCount();
+
+        // Remember petugas & lokasi
+        StokDB.saveSetting('petugas', fields.petugas);
+        StokDB.saveSetting('lokasi', fields.lokasi);
+
+        // Reset only item fields (keep petugas, tanggal, lokasi)
+        document.getElementById('fKode').value = '';
+        document.getElementById('fNama').value = '';
+        document.getElementById('fStokSistem').value = '';
+        document.getElementById('fStokFisik').value = '';
+        document.getElementById('fCatatan').value = '';
+        this._updateSelisihDisplay('selisihValue', 0);
+
+        this.showToast('Data berhasil disimpan!', 'success');
+        document.getElementById('fKode').focus();
+      },
+
+      // ---- Reset Form ----
+      resetForm() {
+        document.getElementById('fTanggal').value = this.todayStr();
+        document.getElementById('fPetugas').value = '';
+        document.getElementById('fLokasi').value = '';
+        document.getElementById('fKode').value = '';
+        document.getElementById('fNama').value = '';
+        document.getElementById('fStokSistem').value = '';
+        document.getElementById('fStokFisik').value = '';
+        document.getElementById('fCatatan').value = '';
+        this._updateSelisihDisplay('selisihValue', 0);
+        this.showToast('Form direset', 'info');
+      },
+
+      // ---- Render List ----
+      renderList() {
+        const data = StokDB.query({
+          filter: this.currentFilter,
+          search: document.getElementById('searchInput').value,
+          sort: this.sortOrder,
+        });
+
+        const stats = StokDB.getStats();
+        document.getElementById('sumTotal').textContent = stats.total;
+        document.getElementById('sumPlus').textContent = stats.surplus;
+        document.getElementById('sumMinus').textContent = stats.minus;
+
+        const el = document.getElementById('dataList');
+        const actions = document.getElementById('listActions');
+
+        if (data.length === 0) {
+          actions.style.display = 'none';
+          if (stats.total === 0) {
+            el.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                </div>
+                <h3>Belum Ada Data</h3>
+                <p>Mulai input data stok opname di tab "Input Data"</p>
+              </div>`;
+          } else {
+            el.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <h3>Tidak Ditemukan</h3>
+                <p>Coba ubah kata kunci atau filter</p>
+              </div>`;
+          }
+          return;
+        }
+
+        actions.style.display = 'block';
+        el.innerHTML = data.map(d => {
+          const selClass = d.selisih > 0 ? 'plus' : d.selisih < 0 ? 'minus' : 'zero';
+          const selText = d.selisih > 0 ? '+' + d.selisih : String(d.selisih);
+          const cardClass = d.selisih > 0 ? 'selisih-pos' : d.selisih < 0 ? 'selisih-neg' : 'selisih-zero';
+
+          return `
+            <div class="data-card ${cardClass}">
+              <div class="card-header">
+                <div>
+                  <div class="card-item-name">${this.esc(d.nama)}</div>
+                  <div class="card-item-code">${this.esc(d.kode)}</div>
+                </div>
+                <div class="card-selisih ${selClass}">${selText}</div>
+              </div>
+              <div class="card-stok-row">
+                <div class="card-stok-item">
+                  <div class="card-stok-label">Stok Sistem</div>
+                  <div class="card-stok-value">${d.stokSistem}</div>
+                </div>
+                <div class="card-stok-divider"></div>
+                <div class="card-stok-item">
+                  <div class="card-stok-label">Stok Fisik</div>
+                  <div class="card-stok-value">${d.stokFisik}</div>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="card-field">
+                  <span class="card-field-label">Lokasi</span>
+                  <span class="card-field-value">${this.esc(d.lokasi)}</span>
+                </div>
+                <div class="card-field">
+                  <span class="card-field-label">Petugas</span>
+                  <span class="card-field-value">${this.esc(d.petugas)}</span>
+                </div>
+              </div>
+              ${d.catatan ? `<div class="card-note">${this.esc(d.catatan)}</div>` : ''}
+              <div class="card-footer">
+                <div class="card-meta">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  ${this.formatTanggal(d.tanggal)}
+                </div>
+                <div class="card-actions">
+                  <button class="card-action-btn edit" onclick="App.openEdit('${d.id}')" title="Edit">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="card-action-btn delete" onclick="App.confirmHapus('${d.id}')" title="Hapus">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      },
+
+      // ---- Filter ----
+      setFilter(filter, btn) {
+        this.currentFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        this.renderList();
+      },
+
+      // ---- Sort ----
+      toggleSort() {
+        const orders = ['newest', 'oldest', 'name', 'selisih'];
+        const labels = ['Terbaru', 'Terlama', 'Nama A-Z', 'Selisih'];
+        const idx = orders.indexOf(this.sortOrder);
+        const next = (idx + 1) % orders.length;
+        this.sortOrder = orders[next];
+        this.showToast('Urutan: ' + labels[next], 'info');
+        this.renderList();
+      },
+
+      // ---- Edit ----
+      openEdit(id) {
+        const item = StokDB.getById(id);
+        if (!item) return;
+
+        document.getElementById('editId').value = id;
+        document.getElementById('eTanggal').value = item.tanggal;
+        document.getElementById('ePetugas').value = item.petugas;
+        document.getElementById('eLokasi').value = item.lokasi;
+        document.getElementById('eKode').value = item.kode;
+        document.getElementById('eNama').value = item.nama;
+        document.getElementById('eStokSistem').value = item.stokSistem;
+        document.getElementById('eStokFisik').value = item.stokFisik;
+        document.getElementById('eCatatan').value = item.catatan || '';
+        this.hitungSelisihEdit();
+
+        document.getElementById('editModal').classList.add('show');
+      },
+
+      simpanEdit() {
+        const id = document.getElementById('editId').value;
+        const fields = {
+          tanggal: document.getElementById('eTanggal').value,
+          petugas: document.getElementById('ePetugas').value.trim(),
+          lokasi: document.getElementById('eLokasi').value,
+          kode: document.getElementById('eKode').value.trim(),
+          nama: document.getElementById('eNama').value.trim(),
+          stokSistem: document.getElementById('eStokSistem').value,
+          stokFisik: document.getElementById('eStokFisik').value,
+          catatan: document.getElementById('eCatatan').value.trim(),
+        };
+
+        const errors = StokDB.validate(fields);
+        if (errors.length > 0) {
+          this.showToast('Lengkapi: ' + errors.map(e => e.label).join(', '), 'warning');
+          return;
+        }
+
+        fields.kode = fields.kode.toUpperCase();
+        fields.stokSistem = Number(fields.stokSistem);
+        fields.stokFisik = Number(fields.stokFisik);
+
+        const updated = StokDB.update(id, fields);
+        if (!updated) {
+          this.showToast('Gagal menyimpan perubahan!', 'warning');
+          return;
+        }
+        this.closeEdit();
+        this.updateTabCount();
+        this.renderList();
+        this.showToast('Data berhasil diperbarui!', 'success');
+      },
+
+      closeEdit() {
+        document.getElementById('editModal').classList.remove('show');
+      },
+
+      // ---- Delete ----
+      confirmHapus(id) {
+        document.getElementById('confirmTitle').textContent = 'Hapus Data?';
+        document.getElementById('confirmMsg').textContent = 'Data yang dihapus tidak dapat dikembalikan.';
+        document.getElementById('confirmYes').textContent = 'Ya, Hapus';
+        this._showConfirm(() => {
+          StokDB.delete(id);
+          this.updateTabCount();
+          this.renderList();
+          this.showToast('Data dihapus', 'info');
+        });
+      },
+
+      confirmHapusSemua() {
+        document.getElementById('confirmTitle').textContent = 'Hapus Semua Data?';
+        document.getElementById('confirmMsg').textContent = 'Semua ' + StokDB.count() + ' data opname akan dihapus permanen.';
+        document.getElementById('confirmYes').textContent = 'Ya, Hapus Semua';
+        this._showConfirm(() => {
+          StokDB.deleteAll();
+          this.updateTabCount();
+          this.renderList();
+          this.showToast('Semua data dihapus', 'info');
+        });
+      },
+
+      _showConfirm(callback) {
+        this.confirmCallback = callback;
+        document.getElementById('confirmOverlay').classList.add('show');
+        document.getElementById('confirmYes').onclick = () => {
+          this.closeConfirm();
+          if (this.confirmCallback) this.confirmCallback();
+        };
+      },
+
+      closeConfirm() {
+        document.getElementById('confirmOverlay').classList.remove('show');
+      },
+
+      // ---- Export to Excel (.xls) ----
+      exportExcel() {
+        const html = StokDB.toExcelHtml(this.esc, this.formatTanggal);
+        if (!html) {
+          this.showToast('Tidak ada data untuk diexport', 'warning');
+          return;
+        }
+
+        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Stok_Opname_' + this.todayStr() + '.xls';
+        link.click();
+        URL.revokeObjectURL(link.href);
+        this.showToast('File Excel berhasil diunduh!', 'success');
+      },
+
+      // ---- Toast ----
+      showToast(msg, type) {
+        const toast = document.getElementById('toast');
+        const icons = {
+          success: '<svg viewBox="0 0 24 24" fill="none" stroke="#4CAF50" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>',
+          warning: '<svg viewBox="0 0 24 24" fill="none" stroke="#FF9800" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+          info: '<svg viewBox="0 0 24 24" fill="none" stroke="#90CAF9" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+        };
+        toast.innerHTML = (icons[type] || '') + this.esc(msg);
+        toast.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      },
+
+      // ---- Helpers ----
+      todayStr() {
+        return new Date().toISOString().split('T')[0];
+      },
+
+      formatTanggal(str) {
+        if (!str) return '-';
+        const d = new Date(str + 'T00:00:00');
+        return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      },
+
+      esc(str) {
+        const div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
+      },
+    };
+
+    // ---- Boot ----
+    document.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
